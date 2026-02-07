@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RiskXLabs Crypto Chart Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- TradingView Lightweight Charts -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">⛨</div>
+      <div class="brandtext">
+        <div class="name">RiskXLabs</div>
+        <div class="tag">Crypto Chart Lab</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <label>Pair</label>
+        <select id="pair">
+          <option value="BTC-USD">BTC-USD</option>
+          <option value="ETH-USD">ETH-USD</option>
+          <option value="SOL-USD">SOL-USD</option>
+          <option value="ADA-USD">ADA-USD</option>
+          <option value="AVAX-USD">AVAX-USD</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>Resolution</label>
+        <select id="resolution">
+          <option value="minute">Minute</option>
+          <option value="hour">Hourly</option>
+          <option value="day">Daily</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>Timeframe</label>
+        <select id="timeframe">
+          <option value="1d">1 Day</option>
+          <option value="1m">1 Month</option>
+          <option value="6m">6 Months</option>
+          <option value="1y">1 Year</option>
+          <option value="5y">5 Years</option>
+          <option value="10y">10 Years</option>
+        </select>
+      </div>
+
+      <button id="refresh" class="btn">Refresh</button>
+      <button id="toggleLive" class="btn btnGhost" title="Poll for updates and animate latest candles">Live: Off</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel chartPanel">
+      <div class="panelHeader">
+        <div class="panelTitle">
+          <span id="titlePair">BTC-USD</span>
+          <span class="muted" id="titleMeta">• Minute • 1 Day</span>
+        </div>
+        <div class="panelActions">
+          <span class="pill" id="status">Idle</span>
+        </div>
+      </div>
+
+      <div id="chartWrap">
+        <div id="chart"></div>
+        <canvas id="drawOverlay"></canvas>
+        <div id="subchart"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolGroup">
+          <span class="toolLabel">Indicators</span>
+          <label class="check"><input type="checkbox" id="indSMA" checked> SMA(20)</label>
+          <label class="check"><input type="checkbox" id="indEMA"> EMA(20)</label>
+          <label class="check"><input type="checkbox" id="indBB"> Bollinger(20,2)</label>
+          <label class="check"><input type="checkbox" id="indRSI"> RSI(14)</label>
+          <label class="check"><input type="checkbox" id="showVol" checked> Volume</label>
+        </div>
+
+
+        <div class="toolGroup">
+          <span class="toolLabel">Draw</span>
+          <button class="btn btnGhost toolBtn" data-draw="none" id="drawNone">Select</button>
+          <button class="btn btnGhost toolBtn" data-draw="trend" title="2-click trendline">Trend</button>
+          <button class="btn btnGhost toolBtn" data-draw="hline" title="Click to place horizontal line">H-Line</button>
+          <button class="btn btnGhost toolBtn" data-draw="vline" title="Click to place vertical line">V-Line</button>
+          <button class="btn btnGhost toolBtn" data-draw="rect" title="2-click rectangle (zone)">Zone</button>
+          <button class="btn btnGhost toolBtn" data-draw="fib" title="2-click Fibonacci retracement">Fib</button>
+          <button class="btn btnGhost toolBtn btnDanger" id="clearDrawings" title="Clear all drawings for this view">Clear</button>
+        </div>
+
+        <div class="toolGroup">
+          <span class="toolLabel">Mark trades</span>
+          <select id="markerType">
+            <option value="buy">Buy</option>
+            <option value="sell">Sell</option>
+          </select>
+          <button id="clearMarkers" class="btn btnDanger">Clear Markers</button>
+          <span class="hint">Tip: click the chart to drop a Buy/Sell marker.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel sidePanel">
+      <div class="panelHeader">
+        <div class="panelTitle">Notes & Signals</div>
+      </div>
+
+      <div class="sideBody">
+        <div class="card">
+          <div class="cardTitle">Last candle</div>
+          <div class="mono" id="lastCandle">—</div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">Quick stats</div>
+          <div class="kv">
+            <div class="k">High</div><div class="v mono" id="statHigh">—</div>
+            <div class="k">Low</div><div class="v mono" id="statLow">—</div>
+            <div class="k">Return</div><div class="v mono" id="statRet">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">Trade markers</div>
+          <div id="markerList" class="markerList muted">None yet.</div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">Drawings</div>
+          <div id="drawingList" class="markerList muted">None yet.</div>
+          <div class="muted small" style="margin-top:8px">Tip: choose a drawing tool, then click on the chart.</div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">Data source</div>
+          <div class="muted small">
+            Uses Coinbase Exchange candles (public, no key) for OHLCV.
+          </div>
+        </div>
+
+        <div class="footer muted small">
+          RiskXLabs aesthetic • neon cyan on deep navy • local-only markers (saved in your browser)
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
